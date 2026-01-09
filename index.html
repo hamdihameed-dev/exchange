@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HAMDI EXCHANGE v14.0</title>
+    <title>NOAH EXCHANGE v14.0</title>
     <style>
         :root {
             --main-bg: #0f172a; --card-bg: #1e293b; --accent-gold: #fbbf24;
@@ -47,13 +47,16 @@
         .badge { padding: 3px 8px; border-radius: 5px; font-size: 0.8rem; font-weight: bold; }
         .badge-usd { background: #0284c7; }
         .badge-eur { background: #7c3aed; }
+        .badge-wallet { background: #e11d48; }
+        
+        .locked-input { -webkit-text-security: disc; text-security: disc; cursor: pointer; }
     </style>
 </head>
 <body>
 
 <div id="login-overlay">
     <div class="login-card">
-        <h2 style="color:var(--accent-gold); margin-top:0;">HAMDI EXCHANGE 🏆</h2>
+        <h2 style="color:var(--accent-gold); margin-top:0;">NOAH EXCHANGE 🏆</h2>
         <input type="text" id="u-name" placeholder="ناوی بەکارهێنەر (hamdi)">
         <input type="password" id="u-pass" placeholder="کۆدی چوونەژوورەوە (3343)">
         <button onclick="login()">چوونە ژوورەوە</button>
@@ -62,7 +65,7 @@
 
 <div id="main-app">
     <header>
-        <h2 style="margin:0; color:var(--accent-gold)">سیستەمی حەمدی</h2>
+        <h2 style="margin:0; color:var(--accent-gold)">سیستەمی نوح</h2>
         <div>
             <span id="live-clock" style="font-family: monospace; font-size: 1.1rem; color: var(--accent-gold);"></span>
             <button onclick="logout()" style="margin-right:20px; background:var(--accent-red); color:white; border:none; padding:8px 18px; border-radius:8px; cursor:pointer; font-weight:bold;">قفل (Logout)</button>
@@ -71,18 +74,34 @@
 
     <nav class="tab-navigation">
         <button class="tab-btn active" onclick="openPage('home-page', this)">تۆمارکردن</button>
+        <button class="tab-btn" onclick="openPage('wallet-page', this)">Digital Wallets 📱</button>
         <button class="tab-btn" onclick="openPage('calc-page', this)">گۆڕینەوە 💱</button>
         <button class="tab-btn" onclick="openPage('history-page', this)">مێژوو</button>
         <button class="tab-btn" onclick="openPage('debts-page', this)">قەرزەکان</button>
     </nav>
 
     <div id="home-page" class="page-content active">
+        <div class="card" style="border: 1px solid var(--accent-gold);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="margin:0; color:var(--accent-gold);">رأس المال (سەرمایە) 🔒</h3>
+                <button onclick="unlockCapital()" id="lock-btn" style="background:none; border:1px solid var(--accent-gold); color:var(--accent-gold); border-radius:5px; padding:2px 10px; cursor:pointer; font-size:0.8rem;">کردنەوە</button>
+            </div>
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap:10px">
+                <div><small>USD ($)</small><input type="number" id="cap-usd" class="locked-input" placeholder="0" readonly onclick="unlockCapital()" oninput="saveCapital()"></div>
+                <div><small>IQD (د.ع)</small><input type="number" id="cap-iqd" class="locked-input" placeholder="0" readonly onclick="unlockCapital()" oninput="saveCapital()"></div>
+                <div><small>FastPay</small><input type="number" id="cap-fp" class="locked-input" placeholder="0" readonly onclick="unlockCapital()" oninput="saveCapital()"></div>
+                <div><small>FIB</small><input type="number" id="cap-fib" class="locked-input" placeholder="0" readonly onclick="unlockCapital()" oninput="saveCapital()"></div>
+                <div><small>ZinCash</small><input type="number" id="cap-zin" class="locked-input" placeholder="0" readonly onclick="unlockCapital()" oninput="saveCapital()"></div>
+            </div>
+        </div>
+
         <div class="stats-grid">
             <div class="stat-box"><small>قازانجی گشتی</small><span id="stat-profit" class="val" style="color:var(--accent-green)">0</span></div>
             <div class="stat-box"><small>کۆی قەرز</small><span id="stat-debts" class="val" style="color:var(--accent-red)">0</span></div>
         </div>
+        
         <div class="card">
-            <h3>تۆمارکردن</h3>
+            <h3>تۆمارکردن (دراو)</h3>
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px">
                 <select id="t-mode"><option value="SELL">فرۆشتن (SELL)</option><option value="BUY">کڕین (BUY)</option></select>
                 <select id="t-curr"><option value="USD">دۆلار ($)</option><option value="EUR">یۆرۆ (€)</option></select>
@@ -94,11 +113,23 @@
             </div>
             <button class="btn-action btn-green" onclick="addTrade()">تۆمارکردن</button>
         </div>
-        <div class="card">
-            <h3>قەرز</h3>
-            <input type="text" id="d-name" placeholder="ناوی کەسەکە">
-            <input type="number" id="d-amt" placeholder="بڕی دینار">
-            <button class="btn-action" style="background:var(--accent-gold); color:black" onclick="addDebt()">زیادکردن</button>
+    </div>
+
+    <div id="wallet-page" class="page-content">
+        <div class="card" style="border: 2px solid var(--accent-blue);">
+            <h3 style="color:var(--accent-blue); margin-top:0;">محفظة إلكترونية (کڕین و فرۆشتن) 📱</h3>
+            <select id="w-type">
+                <option value="FP">FastPay</option>
+                <option value="FIB">FIB</option>
+                <option value="ZIN">ZinCash</option>
+            </select>
+            <select id="w-mode">
+                <option value="SELL">کاشکردن (فرۆشتن - SELL)</option>
+                <option value="BUY">باڵانس (کڕین - BUY)</option>
+            </select>
+            <input type="number" id="w-amt" placeholder="بڕی پارە (بە دینار)">
+            <input type="number" id="w-fee" placeholder="بڕی قازانج (کۆمسیۆن)">
+            <button class="btn-action" style="background:var(--accent-blue); color:white" onclick="addWalletTrade()">تۆمارکردن</button>
         </div>
     </div>
 
@@ -129,12 +160,28 @@
     </div>
 
     <div id="debts-page" class="page-content">
-        <div class="card"><h3>لیستی قەرزەکان</h3><div id="debt-list"></div></div>
+        <div class="card">
+            <h3>قەرز</h3>
+            <input type="text" id="d-name" placeholder="ناوی کەسەکە">
+            <input type="number" id="d-amt" placeholder="بڕی دینار">
+            <button class="btn-action" style="background:var(--accent-gold); color:black; margin-bottom:20px;" onclick="addDebt()">زیادکردن</button>
+            <h3>لیستی قەرزەکان</h3><div id="debt-list"></div>
+        </div>
     </div>
 </div>
 
 <script>
     const CONFIG = { u: "hamdi", login_p: "3343", delete_p: "2232" };
+
+    // نظام الخروج المصحح جذرياً
+    function logout() {
+        localStorage.removeItem('hamdi_active_user');
+        document.getElementById('main-app').style.display = 'none';
+        document.getElementById('login-overlay').style.display = 'flex';
+        document.getElementById('u-pass').value = '';
+        // إعادة تحميل خفيفة لضمان استعادة الحالة الأصلية
+        location.reload();
+    }
 
     function login() {
         const u = document.getElementById('u-name').value.toLowerCase();
@@ -142,19 +189,37 @@
         if(u === CONFIG.u && p === CONFIG.login_p) {
             localStorage.setItem('hamdi_active_user', 'true');
             showApp();
-        } else { alert("کۆدەکە هەڵەیە!"); }
-    }
-
-    function logout() {
-        localStorage.removeItem('hamdi_active_user');
-        window.location.replace(window.location.href); 
-        setTimeout(() => { location.reload(); }, 100);
+        } else { 
+            alert("کۆدەکە هەڵەیە!"); 
+        }
     }
 
     function showApp() {
         document.getElementById('login-overlay').style.display = 'none';
         document.getElementById('main-app').style.display = 'block';
+        loadCapital();
         updateUI();
+    }
+
+    // التحقق من حالة الدخول عند فتح الصفحة
+    window.onload = function() {
+        const isActive = localStorage.getItem('hamdi_active_user');
+        if(isActive === 'true') {
+            showApp();
+        } else {
+            document.getElementById('login-overlay').style.display = 'flex';
+            document.getElementById('main-app').style.display = 'none';
+        }
+    };
+
+    function unlockCapital() {
+        if(prompt("کۆدی نهێنی ():") === CONFIG.delete_p) {
+            document.querySelectorAll('.locked-input').forEach(el => {
+                el.classList.remove('locked-input');
+                el.readOnly = false;
+            });
+            document.getElementById('lock-btn').style.display = 'none';
+        } else { alert("کۆد هەڵەیە!"); }
     }
 
     function openPage(id, btn) {
@@ -177,11 +242,61 @@
         const b = parseFloat(document.getElementById('t-buy').value);
         const s = parseFloat(document.getElementById('t-sell').value);
         if(!a || !b || !s) return alert("خانەکان پڕبکەرەوە");
-        let h = JSON.parse(localStorage.getItem('hamdi_h_v14') || "[]");
-        h.push({ t: new Date().toLocaleTimeString('en-GB'), m, c, a, r: (m==='SELL'?s:b), res: (a*(m==='SELL'?s:b)), p: ((s-b)*a) });
-        localStorage.setItem('hamdi_h_v14', JSON.stringify(h));
+
+        let capUsd = parseFloat(localStorage.getItem('hamdi_cap_usd')) || 0;
+        let capIqd = parseFloat(localStorage.getItem('hamdi_cap_iqd')) || 0;
+        let totalIqd = a * (m === 'SELL' ? s : b);
+
+        if (m === 'BUY') {
+            if (c === 'USD') capUsd += a;
+            capIqd -= totalIqd;
+        } else {
+            if (c === 'USD') capUsd -= a;
+            capIqd += totalIqd;
+        }
+
+        localStorage.setItem('hamdi_cap_usd', capUsd);
+        localStorage.setItem('hamdi_cap_iqd', capIqd);
+        loadCapital();
+        saveHistory(m, c, a, (m==='SELL'?s:b), totalIqd, ((s-b)*a));
         document.getElementById('t-amt').value = "";
         updateUI();
+    }
+
+    function addWalletTrade() {
+        const type = document.getElementById('w-type').value;
+        const m = document.getElementById('w-mode').value;
+        const a = parseFloat(document.getElementById('w-amt').value);
+        const fee = parseFloat(document.getElementById('w-fee').value) || 0;
+        if(!a) return alert("بڕەکە بنووسە");
+
+        let capIqd = parseFloat(localStorage.getItem('hamdi_cap_iqd')) || 0;
+        let capKey = (type === 'FP') ? 'hamdi_cap_fp' : (type === 'FIB' ? 'hamdi_cap_fib' : 'hamdi_cap_zin');
+        let walletCap = parseFloat(localStorage.getItem(capKey)) || 0;
+
+        if(m === 'SELL') { 
+            walletCap -= a;
+            capIqd += (a + fee); 
+        } else { 
+            walletCap += a;
+            capIqd -= a;
+        }
+
+        localStorage.setItem('hamdi_cap_iqd', capIqd);
+        localStorage.setItem(capKey, walletCap);
+        loadCapital();
+        saveHistory(m, type, a, "1", a, fee);
+        
+        document.getElementById('w-amt').value = "";
+        document.getElementById('w-fee').value = "";
+        alert("تۆمارکرا");
+        updateUI();
+    }
+
+    function saveHistory(m, c, a, r, res, p) {
+        let h = JSON.parse(localStorage.getItem('hamdi_h_v14') || "[]");
+        h.push({ t: new Date().toLocaleTimeString('en-GB'), m, c, a, r, res, p });
+        localStorage.setItem('hamdi_h_v14', JSON.stringify(h));
     }
 
     function addDebt() {
@@ -202,7 +317,8 @@
         let tp = 0, td = 0;
         document.getElementById('hist-body').innerHTML = [...h].reverse().map(i => {
             tp += i.p;
-            return `<tr><td>${i.t}</td><td style="color:${i.m==='BUY'?'#3b82f6':'#10b981'}; font-weight:bold">${i.m==='BUY'?'کڕین':'فرۆشتن'}</td><td><span class="badge ${i.c==='USD'?'badge-usd':'badge-eur'}">${i.c}</span></td><td>${i.a.toLocaleString()}</td><td>${i.r.toLocaleString()}</td><td>${i.res.toLocaleString()}</td><td style="color:#10b981; font-weight:bold">+${i.p.toLocaleString()}</td></tr>`;
+            let badgeClass = (i.c === 'USD' || i.c === 'EUR') ? 'badge-usd' : 'badge-wallet';
+            return `<tr><td>${i.t}</td><td style="color:${i.m==='BUY'?'#3b82f6':'#10b981'}; font-weight:bold">${i.m==='BUY'?'کڕین':'فرۆشتن'}</td><td><span class="badge ${badgeClass}">${i.c}</span></td><td>${i.a.toLocaleString()}</td><td>${parseFloat(i.r).toLocaleString()}</td><td>${i.res.toLocaleString()}</td><td style="color:#10b981; font-weight:bold">+${i.p.toLocaleString()}</td></tr>`;
         }).join('');
         document.getElementById('debt-list').innerHTML = ds.map(x => {
             td += x.a;
@@ -213,7 +329,7 @@
     }
 
     function delDebt(id) {
-        if(prompt("کۆدی سڕینەوە (2232):") === CONFIG.delete_p) {
+        if(prompt("کۆدی سڕینەوە ():") === CONFIG.delete_p) {
             let ds = JSON.parse(localStorage.getItem('hamdi_d_v14') || "[]");
             localStorage.setItem('hamdi_d_v14', JSON.stringify(ds.filter(x => x.id !== id)));
             updateUI();
@@ -221,22 +337,32 @@
     }
 
     function clearHistory() {
-        if(prompt("کۆدی سڕینەوە (2):") === CONFIG.delete_p) {
+        if(prompt("کۆدی سڕینەوە ):") === CONFIG.delete_p) {
             localStorage.setItem('hamdi_h_v14', "[]");
             updateUI();
         }
+    }
+
+    function saveCapital() {
+        localStorage.setItem('hamdi_cap_usd', document.getElementById('cap-usd').value);
+        localStorage.setItem('hamdi_cap_iqd', document.getElementById('cap-iqd').value);
+        localStorage.setItem('hamdi_cap_fp', document.getElementById('cap-fp').value);
+        localStorage.setItem('hamdi_cap_fib', document.getElementById('cap-fib').value);
+        localStorage.setItem('hamdi_cap_zin', document.getElementById('cap-zin').value);
+    }
+
+    function loadCapital() {
+        document.getElementById('cap-usd').value = localStorage.getItem('hamdi_cap_usd') || "0";
+        document.getElementById('cap-iqd').value = localStorage.getItem('hamdi_cap_iqd') || "0";
+        document.getElementById('cap-fp').value = localStorage.getItem('hamdi_cap_fp') || "0";
+        document.getElementById('cap-fib').value = localStorage.getItem('hamdi_cap_fib') || "0";
+        document.getElementById('cap-zin').value = localStorage.getItem('hamdi_cap_zin') || "0";
     }
 
     setInterval(() => { 
         const clock = document.getElementById('live-clock');
         if(clock) clock.innerText = new Date().toLocaleTimeString('en-GB'); 
     }, 1000);
-
-    window.onload = function() {
-        if(localStorage.getItem('hamdi_active_user') === 'true') {
-            showApp();
-        }
-    };
 </script>
 </body>
 </html>
